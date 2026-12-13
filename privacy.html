@@ -414,18 +414,20 @@
           için <strong>aktif bir internet bağlantısı gerektirir</strong>.
         </p>
         <p>
-          Uygulama, zaman senkronizasyonu amacıyla OD Nova Studio tarafından Supabase altyapısı
-          üzerinde barındırılan salt-okunur <code>server-time</code> uç noktasına hafif zaman
-          istekleri gönderir. Bu istekler kişisel profil veya oyun içi kimlik verisi içermez.
-          Standart ağ iletişimi gereği sunucu altyapısı, hizmeti kötüye kullanıma karşı korumak
-          (hız sınırlama / rate limiting) amacıyla istek anında IP adresini geçici olarak bellekte
-          işleyebilir; bu veriler kalıcı olarak depolanmaz veya kullanıcı profili oluşturmak için
-          kullanılmaz.
+          Uygulama, zaman senkronizasyonu amacıyla OD Nova Studio tarafından Supabase (Avrupa /
+          Frankfurt) altyapısı üzerinde barındırılan salt-okunur <code>server-time</code> uç
+          noktasına hafif zaman istekleri gönderir. Bu uç nokta veritabanına yazmaz, kimlik
+          doğrulama oturumu oluşturmaz ve kişisel profil verisi almaz. Fonksiyonumuz, kötüye
+          kullanımı önlemek amacıyla (60 saniyelik sabit pencere hız sınırlaması / rate limiting)
+          istek IP adresini yalnızca geçici olarak bellekte işler; veritabanına veya kalıcı
+          günlüklere kaydetmez. Alt ağ/bulut altyapı sağlayıcıları (Supabase / Cloudflare), kendi
+          gizlilik politikaları çerçevesinde standart kısa süreli güvenlik ve ağ çalışma kayıtları
+          tutabilir.
         </p>
       </section>
 
       <section class="card">
-        <h2>3. Reklamlar, Google AdMob, UMP ve GDPR / Bölgesel Gizlilik</h2>
+        <h2>3. Reklamlar, Google AdMob, UMP ve Rıza Yönetimi</h2>
         <p>
           FlagMaster ücretsiz oynanabilir bir uygulamadır ve üç reklam yerleşimi (alt banner,
           belirli turlar sonrası geçiş reklamı ve isteğe bağlı ödüllü reklam) için
@@ -436,8 +438,8 @@
           <li>
             <strong>Reklam verileri:</strong> Google AdMob, reklam sunumu, sıklık sınırlaması,
             sahtekârlık önleme ve performans ölçümü için Android Reklam Kimliği
-            (<code>AD_ID</code>), kaba konum, cihaz/uygulama tanılama bilgileri ve reklam
-            etkileşimlerini işleyebilir.
+            (<code>AD_ID</code>), kaba konum (IP tabanlı), cihaz/uygulama tanılama bilgileri ve
+            reklam etkileşimlerini işleyebilir.
           </li>
           <li>
             <strong>UMP rıza yönetimi (GDPR / AEA, Birleşik Krallık, İsviçre ve ABD Eyaletleri):</strong>
@@ -447,10 +449,13 @@
             tercihlerini seçebilir.
           </li>
           <li>
-            <strong>Tercihleri değiştirme:</strong> Bölgenizde geçerli olduğunda uygulama içindeki
-            <em>Ayarlar → Gizlilik Seçenekleri</em> (Settings → Privacy Options) bölümünden rıza
-            tercihlerinizi istediğiniz zaman güncelleyebilirsiniz. Ayrıca Android cihaz
-            ayarlarından Reklam Kimliğinizi sıfırlayabilir veya silebilirsiniz.
+            <strong>Rızayı reddetme ve geri çekme:</strong> Rıza formunda kişiselleştirilmiş
+            reklamları reddedebilirsiniz; bu tercih FlagMaster'a erişiminizi engellemez. Bölgenizde
+            geçerli olduğunda, verdiğiniz rızayı istediğiniz zaman uygulama içindeki
+            <em>Ayarlar → Gizlilik Seçenekleri</em> (Settings → Privacy Options) üzerinden geri
+            çekebilir veya değiştirebilirsiniz. Ayrıca Android cihaz ayarlarından Reklam Kimliğinizi
+            sıfırlayabilir veya silebilirsiniz. Rızanın geri çekilmesi, geri çekilmeden önce rızaya
+            dayalı olarak gerçekleştirilen işlemenin hukuka uygunluğunu etkilemez.
           </li>
           <li>
             <strong>Reklamları Kaldır satın alımı:</strong> <code>remove_ads_lifetime</code>
@@ -474,7 +479,7 @@
           yalnızca <strong>Google Play</strong> tarafından yürütülür; OD Nova Studio hiçbir ödeme
           aracı bilginize erişmez.
         </p>
-        <h3>Sunucu Taraflı Doğrulama ve Anonim Kurulum Kimliği</h3>
+        <h3>Sunucu Taraflı Doğrulama ve Anonim Supabase Kimlik Doğrulaması</h3>
         <p>
           Satın alımların doğrulanması, mükerrer teslimatın önlenmesi, sahtekârlık koruması ve
           hakların yönetimi için uygulama, <strong>Supabase</strong> (Avrupa / Frankfurt bölgesi)
@@ -483,10 +488,14 @@
         </p>
         <ul>
           <li>
-            <strong>Anonim kurulum kimliği (pseudonymous installation ID):</strong> Satın alma
-            doğrulaması gerektiğinde Supabase Anonim Kimlik Doğrulaması aracılığıyla rastgele bir
-            UUID oluşturulur. Bu kimlik adınız, e-postanız veya telefon numaranızla eşleştirilmez
-            ve bir kullanıcı hesabı oluşturmaz.
+            <strong>Anonim Supabase kimlik doğrulaması (anonim kurulum kimliği):</strong> Sunucu
+            doğrulaması etkinleştirildiğinde uygulama, arka planda <strong>Supabase Anonim Kimlik
+            Doğrulaması</strong> aracılığıyla rastgele bir kurulum UUID'si ve teknik oturum
+            belirteçleri (<code>accessToken</code> / <code>refreshToken</code>) oluşturur ve bunu
+            cihazın uygulamaya özel depolama alanında (<code>SharedPreferences</code>) saklar. Bu
+            mekanizma sunucuda anonim bir teknik kayıt (<code>is_anonymous = true</code>) oluşturur;
+            ancak ad, soyad, e-posta, telefon numarası, parola veya kullanıcıya açık bir hesap
+            profili <strong>içermez ve oluşturmaz</strong>.
           </li>
           <li>
             <strong>Sahiplik bağlama özeti (obfuscated account ID):</strong> Satın alma akışı
@@ -498,16 +507,19 @@
             <strong>Satın alma kaydı ve token güvenliği:</strong> Uygulama paket adı, ürün kimliği
             (product ID), Google Play sipariş kimliği (order ID), satın alma zamanı, satın alma
             durumu ve Google Play satın alma jetonu (purchase token). Satın alma jetonu
-            veritabanında <strong>SHA-256 özeti</strong> ve <strong>AES-256-GCM şifreli</strong>
-            biçimde saklanır; ham jetonlar asla günlüklere (log) yazılmaz.
+            veritabanında <strong>SHA-256 özeti</strong> (küresel tekrar önleme anahtarı) ve
+            yalnızca sunucu tarafındaki şifreleme anahtarıyla üretilen <strong>AES-256-GCM
+            şifreli</strong> biçimde saklanır; ham jetonlar asla günlüklere (log) yazılmaz.
           </li>
         </ul>
         <div class="callout">
           <strong>Önemli Bilgilendirme (Yeniden Yükleme ve Cihaz Değişikliği):</strong>
-          Uygulama bir kullanıcı hesabı kullanmadığı için, anonim kurulum kimliği cihaz bazlıdır.
-          Uygulamanın kaldırılıp yeniden yüklenmesi veya farklı bir cihaza geçilmesi durumunda yeni
-          bir anonim kurulum kimliği oluşur. Tüketilebilir altın bakiyesi yalnızca cihazda yerel
-          olarak saklanır ve cihazlar arasında senkronize edilmez.
+          Uygulama bir kullanıcı hesabı kullanmadığı için, anonim kurulum kimliği cihaz ve kurulum
+          bazlıdır. Uygulamanın kaldırılıp yeniden yüklenmesi, uygulama verilerinin temizlenmesi
+          veya farklı bir cihaza geçilmesi durumunda yeni bir anonim kurulum kimliği oluşur ve
+          önceki anonim kimliğe bağlı satın alımlar otomatik olarak yeni anonim kimliğe aktarılmaz.
+          Tüketilebilir altın bakiyesi yalnızca cihazda yerel olarak saklanır ve cihazlar arasında
+          senkronize edilmez.
         </div>
       </section>
 
@@ -577,36 +589,144 @@
       </section>
 
       <section class="card">
-        <h2>7. Veri Güvenliği, Saklama Süresi ve Silme Talepleri</h2>
+        <h2>7. Hukuki Dayanaklar (GDPR / KVKK) ve Kullanıcı Hakları</h2>
+        <h3>İşlemenin Hukuki Dayanakları</h3>
+        <p>
+          Avrupa Ekonomik Alanı (AEA), Birleşik Krallık, İsviçre ve ilgili diğer veri koruma
+          mevzuatları (GDPR Madde 6(1) ve ilgili ölçüde 6698 sayılı KVKK) kapsamında verileriniz
+          aşağıdaki hukuki dayanaklara göre işlenir:
+        </p>
         <ul>
           <li>
-            <strong>Güvenlik:</strong> Tüm ağ trafiği HTTPS/TLS ile şifrelenir. Veritabanı satır
-            düzeyinde güvenlik (Row Level Security — varsayılan reddetme) ile korunur; istemci
-            uygulamanın veritabanına doğrudan erişimi yoktur. Satın alma jetonları SHA-256 +
-            AES-256-GCM ile korunur.
+            <strong>Açık rıza (GDPR m. 6(1)(a)):</strong> Rızanın gerektiği bölgelerde UMP
+            aracılığıyla kişiselleştirilmiş reklamların sunulması ve reklam kimliğinin bu amaçla
+            işlenmesi.
           </li>
           <li>
-            <strong>Saklama süresi:</strong> Satın alma defteri kayıtları denetim, sahtekârlık
-            önleme, uyuşmazlık çözümü ve yasal yükümlülüklerin gerektirdiği süre boyunca saklanır.
-            Yerel oyun ilerlemesi uygulama cihazda yüklü kaldığı sürece cihazınızda tutulur.
+            <strong>Sözleşmenin ifası (GDPR m. 6(1)(b)):</strong> İsteğe bağlı uygulama içi satın
+            almaların doğrulanması, dijital ürün/hak teslimi ve çevrimiçi oyun işlevlerinin
+            sunulması.
           </li>
           <li>
-            <strong>Yerel verilerin silinmesi:</strong> Cihazınızdaki oyun ilerlemesini uygulama
-            içindeki <em>Ayarlar → İlerlemeyi Sıfırla</em> seçeneğiyle veya uygulamayı cihazınızdan
-            kaldırarak / uygulama verilerini temizleyerek silebilirsiniz.
+            <strong>Meşru menfaat (GDPR m. 6(1)(f)):</strong> Uygulama güvenliği, hile ve saat
+            manipülasyonunun önlenmesi (<code>server-time</code> hız sınırlaması dâhil), mükerrer
+            satın alma/sahtekârlık koruması, destek taleplerinin yanıtlanması ve mevzuatın izin
+            verdiği ölçüde kişiselleştirilmemiş reklamların gösterilmesi.
           </li>
           <li>
-            <strong>Sunucu kayıtları için silme talebi:</strong> Uygulamada bir kullanıcı hesabı
-            bulunmamaktadır. Yasal saklama zorunluluğu dışındaki takma adlı satın alma veya anonim
-            kurulum kayıtlarının silinmesini talep etmek için Google Play sipariş kimliğinizle
-            birlikte <a href="mailto:onurdikanoglu@gmail.com">onurdikanoglu@gmail.com</a>
-            adresine e-posta gönderebilirsiniz. Talepler makul süre içinde (en geç 30 gün) incelenir.
+            <strong>Hukuki yükümlülük (GDPR m. 6(1)(c)):</strong> Satın alma, iade ve mali denetim
+            kayıtlarının yürürlükteki yasal zorunluluklar çerçevesinde muhafaza edilmesi.
+          </li>
+        </ul>
+        <h3>Veri Koruma Haklarınız</h3>
+        <p>
+          Bulunduğunuz yargı yetkisine (GDPR, Birleşik Krallık GDPR, KVKK Madde 11 veya ABD eyalet
+          gizlilik yasaları) bağlı olarak aşağıdaki haklara sahipsiniz:
+        </p>
+        <ul>
+          <li>Verilerinizin işlenip işlenmediğini öğrenme ve işlenen verilere erişim talep etme,</li>
+          <li>Eksik veya hatalı verilerin düzeltilmesini isteme,</li>
+          <li>Yasal saklama ve sahtekârlık önleme zorunlulukları saklı kalmak kaydıyla verilerin silinmesini talep etme,</li>
+          <li>İşlemenin kısıtlanmasını isteme veya meşru menfaate dayalı işlemeye itiraz etme,</li>
+          <li>Uygulanabildiği ölçüde veri taşınabilirliği talep etme,</li>
+          <li>Rızaya dayalı işlemlerde (ör. kişiselleştirilmiş reklamlar) rızanızı dilediğiniz zaman geri çekme,</li>
+          <li>Yetkili veri koruma denetim makamına (ör. AEA'daki yerel veri koruma otoritesi veya Türkiye'de KVKK kapsamında Kişisel Verileri Koruma Kurumu) şikâyette bulunma.</li>
+        </ul>
+        <p>
+          Bu haklarınızı kullanmak için <a href="mailto:onurdikanoglu@gmail.com">onurdikanoglu@gmail.com</a>
+          adresinden bize ulaşabilirsiniz.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>8. Uluslararası Veri Aktarımları</h2>
+        <p>
+          OD Nova Studio'nun satın alma doğrulama ve <code>server-time</code> sunucusu
+          <strong>Supabase</strong> üzerinde <strong>Avrupa Birliği (Frankfurt, Almanya)</strong>
+          bölgesinde barındırılmaktadır. Bununla birlikte, kullandığımız üçüncü parti hizmet
+          sağlayıcıları — özellikle <strong>Google LLC</strong> (Google AdMob, UMP, Google Play,
+          Google Cloud Pub/Sub) ve bu sayfayı barındıran <strong>GitHub, Inc.</strong> — küresel
+          altyapılar işletmekte olup verileri ikamet ettiğiniz ülke dışına (AEA, Birleşik Krallık,
+          İsviçre veya Türkiye dışına, Amerika Birleşik Devletleri dâhil) aktarabilir ve burada
+          işleyebilir.
+        </p>
+        <p>
+          Bu aktarımlar, ilgili sağlayıcıların uyguladığı uygun yasal güvencelere (örneğin AB–ABD
+          Veri Gizliliği Çerçevesi / Data Privacy Framework ve Avrupa Komisyonu Standart Sözleşme
+          Maddeleri — SCCs) dayanmaktadır.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>9. Veri Güvenliği, Saklama Süreleri ve Silme Talepleri</h2>
+        <ul>
+          <li>
+            <strong>Güvenlik önlemleri:</strong> Uygulama ile sunucular arasındaki tüm ağ trafiği
+            HTTPS/TLS ile şifrelenir. Supabase veritabanındaki tüm faturalandırma tabloları Satır
+            Düzeyinde Güvenlik (Row Level Security — istemci rolleri için varsayılan reddetme) ile
+            korunur; istemci uygulamanın veritabanına doğrudan erişimi yoktur ve tüm işlemler
+            sunucu taraflı Edge Function + yetkili <code>service_role</code> veritabanı
+            fonksiyonları üzerinden yürütülür. Satın alma jetonları SHA-256 özeti ve yalnızca
+            sunucuda tutulan anahtarla AES-256-GCM (rastgele 12 bayt IV) şifrelemesi ile korunur;
+            ham jetonlar günlüklere yazılmaz. Yerel oyun ilerlemesi ve anonim oturum bilgileri
+            Android'in uygulamaya özel depolama alanında (<code>SharedPreferences</code>) saklanır.
+          </li>
+          <li>
+            <strong>Saklama süreleri:</strong> Sunucu taraflı satın alma, hak ve iade defteri
+            kayıtları; mükerrer kullanımın/sahtekârlığın önlenmesi, aktif hakların doğrulanması,
+            uyuşmazlık çözümü ve yasal/mali denetim yükümlülüklerinin gerektirdiği süre boyunca
+            (ekleme odaklı / append-only defter olarak) saklanır. Yerel oyun ilerlemesi uygulama
+            cihazda yüklü kaldığı sürece cihazınızda tutulur.
+          </li>
+          <li>
+            <strong>Yerel verilerin silinmesi:</strong> Uygulama içindeki
+            <em>Ayarlar → İlerlemeyi Sıfırla</em> seçeneği oyun istatistiklerinizi (XP, seviye,
+            altın, seri vb.) sıfırlar; ancak mükerrer satın alma korumasını ve mevcut haklarınızı
+            korumak amacıyla yerel işlem günlüğünü, <code>ads_removed</code> kaydını ve yerel
+            anonim oturum verisini silmez. Cihazdaki <strong>tüm</strong> yerel uygulama verilerini
+            (yerel anonim oturum dâhil) tamamen kaldırmak için Android sistem ayarlarından uygulama
+            depolama alanını temizleyebilir veya FlagMaster'ı cihazınızdan kaldırabilirsiniz.
+          </li>
+          <li>
+            <strong>Sunucu kayıtları için silme talebi:</strong> Uygulamada kullanıcıya açık bir
+            hesap sistemi bulunmamaktadır. Yasal veya sahtekârlık önleme zorunluluğu dışındaki
+            takma adlı satın alma ya da anonim kurulum kayıtlarınızın incelenmesini ve silinmesini
+            talep etmek için, kayıtları eşleştirebilmemiz adına Google Play sipariş kimliğinizle
+            (ör. <code>GPA.xxxx-xxxx-xxxx-xxxxx</code>) birlikte
+            <a href="mailto:onurdikanoglu@gmail.com">onurdikanoglu@gmail.com</a> adresine e-posta
+            gönderebilirsiniz. Geçerli talepler makul süre içinde (en geç 30 gün) yanıtlanır;
+            yasal veya sahtekârlık önleme nedeniyle tamamen silinemeyen kayıtlar varsa bunun
+            gerekçesi açıkça tarafınıza bildirilir.
           </li>
         </ul>
       </section>
 
       <section class="card">
-        <h2>8. Hedef Kitle ve Çocukların Gizliliği (13+)</h2>
+        <h2>10. Destek Yazışmaları ve Web Barındırma (GitHub Pages)</h2>
+        <h3>Destek E-postaları ve Saklama Süresi</h3>
+        <p>
+          Destek, gizlilik soruları veya veri silme talepleri için
+          <a href="mailto:onurdikanoglu@gmail.com">onurdikanoglu@gmail.com</a> adresine e-posta
+          gönderdiğinizde; e-posta adresiniz, mesaj içeriğiniz ve kendi isteğinizle paylaştığınız
+          sipariş kimliği veya teknik bilgiler yalnızca talebinizi yanıtlamak ve sonuçlandırmak
+          amacıyla işlenir. Bu yazışmalar pazarlama için kullanılmaz, reklam ağlarıyla paylaşılmaz
+          ve talebin çözümü, olası takipler/uyuşmazlıklar veya yasal yükümlülükler için artık
+          gerekli olmadığında silinir.
+        </p>
+        <h3>GitHub Pages Barındırma Bildirimi</h3>
+        <p>
+          Bu gizlilik politikası sayfası (<code>https://onurdikanoglu.github.io/privacy.html</code>),
+          <strong>GitHub, Inc.</strong> tarafından sağlanan <strong>GitHub Pages</strong> hizmeti
+          üzerinde barındırılmaktadır. Bu web sayfasını ziyaret ettiğinizde GitHub, güvenlik ve
+          hizmet sürekliliği amacıyla IP adresi, erişim zamanı ve tarayıcı bilgisi (user-agent)
+          gibi standart teknik bağlantı kayıtlarını kendi gizlilik politikası kapsamında işleyebilir.
+          Ayrıntılı bilgi için:
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Gizlilik Bildirimi</a>.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>11. Hedef Kitle ve Çocukların Gizliliği (13+)</h2>
         <p>
           FlagMaster, <strong>13 yaş ve üzeri (13+)</strong> genel kitleye yönelik bir coğrafya
           bilgi yarışması oyunudur ve 13 yaşından küçük çocuklara (veya yerel mevzuatın belirlediği
@@ -619,7 +739,7 @@
       </section>
 
       <section class="card">
-        <h2>9. Politika Değişiklikleri ve İletişim</h2>
+        <h2>12. Politika Değişiklikleri ve İletişim</h2>
         <p>
           Bu Gizlilik Politikası yasal gereksinimler veya uygulama güncellemeleri doğrultusunda
           zaman zaman güncellenebilir. Güncel sürüm her zaman bu sayfada yayınlanır ve üstteki
@@ -691,16 +811,18 @@
         </p>
         <p>
           For time synchronization, the app makes lightweight, read-only requests to our
-          <code>server-time</code> endpoint hosted on Supabase. These requests do not include user
-          profiles or personal identifiers. As part of standard network communication, server
-          infrastructure may transiently process the request IP address in memory strictly for
-          rate limiting and abuse protection; IP addresses are not stored permanently or used for
-          user tracking.
+          <code>server-time</code> endpoint hosted on Supabase (EU / Frankfurt). This endpoint does
+          not write to any database, does not create an authentication session, and receives no
+          user profile data. Strictly for abuse protection (60-second fixed-window rate limiting),
+          the function processes the request IP address transiently in isolate memory and never
+          stores it in a database or permanent log. Underlying cloud/edge infrastructure providers
+          (Supabase / Cloudflare) may maintain standard short-lived operational network logs under
+          their own privacy policies.
         </p>
       </section>
 
       <section class="card">
-        <h2>3. Advertising, Google AdMob, UMP and GDPR / Regional Privacy</h2>
+        <h2>3. Advertising, Google AdMob, UMP and Consent Management</h2>
         <p>
           FlagMaster is free to play and uses <strong>Google AdMob</strong> for three ad
           placements (bottom banner, interstitial after completed rounds, and optional rewarded
@@ -709,8 +831,9 @@
         <ul>
           <li>
             <strong>Advertising data:</strong> Google AdMob may process the Android Advertising ID
-            (<code>AD_ID</code>), approximate location, device/app diagnostics, and ad interaction
-            signals for ad delivery, frequency capping, fraud prevention, and measurement.
+            (<code>AD_ID</code>), approximate (IP-derived) location, device/app diagnostics, and ad
+            interaction signals for ad delivery, frequency capping, fraud prevention, and
+            measurement.
           </li>
           <li>
             <strong>UMP consent management (GDPR / EEA, UK, Switzerland, and US States):</strong>
@@ -719,9 +842,12 @@
             allowing you to choose personalized or non-personalized ads.
           </li>
           <li>
-            <strong>Managing preferences:</strong> Where applicable in your region, you can update
-            your consent choices at any time in <em>Settings → Privacy Options</em> inside the app.
-            You may also reset or delete your Android Advertising ID in your device settings.
+            <strong>Refusing and withdrawing consent:</strong> You may refuse personalized
+            advertising in the UMP consent form without losing access to FlagMaster. Where
+            applicable in your region, you may withdraw or change your consent choices at any time
+            via <em>Settings → Privacy Options</em> inside the app. You may also reset or delete
+            your Android Advertising ID in your device settings. Withdrawing consent does not
+            affect the lawfulness of processing carried out before withdrawal.
           </li>
           <li>
             <strong>Remove Ads purchase:</strong> Purchasing <code>remove_ads_lifetime</code>
@@ -745,7 +871,7 @@
           and tax handling) is performed exclusively by <strong>Google Play</strong>; OD Nova
           Studio never receives or accesses your payment credentials.
         </p>
-        <h3>Server-Side Verification and Anonymous Installation Identifier</h3>
+        <h3>Server-Side Verification and Anonymous Supabase Authentication</h3>
         <p>
           To verify purchases with Google Play, prevent duplicate grants or fraud, and manage
           entitlements, the app communicates with our secure verification backend hosted on
@@ -753,10 +879,14 @@
         </p>
         <ul>
           <li>
-            <strong>Anonymous installation identifier (pseudonymous UUID):</strong> When purchase
-            verification is needed, the app obtains a random pseudonymous identifier via Supabase
-            Anonymous Authentication. It is not linked to your name, email, or phone number and
-            does not create a user account.
+            <strong>Anonymous Supabase authentication (anonymous installation identifier):</strong>
+            When server verification is enabled, the app silently uses <strong>Supabase Anonymous
+            Authentication</strong> to obtain a random pseudonymous installation UUID and technical
+            session tokens (<code>accessToken</code> / <code>refreshToken</code>), persisted in
+            Android app-private storage (<code>SharedPreferences</code>). On the server, this
+            creates a technical anonymous record (<code>is_anonymous = true</code>), but it
+            collects <strong>no name, email, phone number, password, or user-facing account
+            profile</strong>.
           </li>
           <li>
             <strong>Ownership binding digest (obfuscated account ID):</strong> Before launching
@@ -767,17 +897,19 @@
           <li>
             <strong>Purchase ledger and token protection:</strong> Android package name, product
             ID, Google Play order ID, purchase timestamp, purchase state, and Google Play purchase
-            token. Purchase tokens are stored as <strong>SHA-256 hashes</strong> and
-            <strong>AES-256-GCM encrypted</strong> values solely for verification and finalization;
-            raw tokens are never logged.
+            token. Purchase tokens are stored as <strong>SHA-256 hashes</strong> (global anti-replay
+            key) and <strong>AES-256-GCM encrypted</strong> ciphertext using a server-only
+            encryption key solely for verification and finalization; raw tokens are never logged.
           </li>
         </ul>
         <div class="callout">
           <strong>Important Notice (Reinstall and Multiple Devices):</strong>
           Because FlagMaster does not use user accounts, the anonymous installation identifier is
-          device/installation scoped. Uninstalling and reinstalling the app or switching devices
-          creates a new anonymous installation identifier. Consumable gold balances are stored
-          locally on your device and are not synced across devices.
+          device and installation scoped. Uninstalling and reinstalling the app, clearing app
+          storage, or switching devices creates a new anonymous installation identifier, and
+          purchases bound to a previous anonymous ID are not automatically transferred to a new
+          anonymous ID. Consumable gold balances are stored locally on your device and are not
+          synced across devices.
         </div>
       </section>
 
@@ -846,37 +978,140 @@
       </section>
 
       <section class="card">
-        <h2>7. Security, Retention and Deletion Requests</h2>
+        <h2>7. GDPR Legal Bases and Your Privacy Rights</h2>
+        <h3>Legal Bases for Processing</h3>
+        <p>
+          For users in the European Economic Area (EEA), the United Kingdom, Switzerland, and other
+          jurisdictions with similar laws, we rely on the following legal bases under GDPR Article
+          6(1):
+        </p>
         <ul>
           <li>
-            <strong>Security:</strong> All network communication uses HTTPS/TLS encryption.
-            Server-side purchase tables enforce Row Level Security (default deny), so client apps
-            cannot query or modify database tables directly. Purchase tokens are protected using
-            SHA-256 hashing and AES-256-GCM encryption at rest.
+            <strong>Consent (Art. 6(1)(a)):</strong> Serving personalized ads and processing the
+            Advertising ID for personalization via UMP where consent is required.
           </li>
           <li>
-            <strong>Retention:</strong> Purchase ledger records are retained as long as necessary
-            for audit, fraud prevention, dispute resolution, and legal obligations. Local gameplay
-            progress remains on your device while the app is installed.
+            <strong>Performance of a contract (Art. 6(1)(b)):</strong> Verifying optional in-app
+            purchases, delivering purchased items/entitlements, and providing online gameplay
+            functionality.
           </li>
           <li>
-            <strong>Deleting local data:</strong> You can reset local progress via
-            <em>Settings → Reset Progress</em> in the app, or remove all local app data by clearing
-            app storage or uninstalling FlagMaster.
+            <strong>Legitimate interests (Art. 6(1)(f)):</strong> Protecting app security,
+            preventing clock manipulation and abuse (including <code>server-time</code> rate
+            limiting), preventing duplicate-claim or refund fraud, responding to support inquiries,
+            and serving non-personalized ads where permitted by law.
           </li>
           <li>
-            <strong>Requesting deletion of server records:</strong> FlagMaster has no user account
-            system. To request deletion of non-statutory pseudonymous purchase or anonymous
-            installation records, please email
-            <a href="mailto:onurdikanoglu@gmail.com">onurdikanoglu@gmail.com</a>
-            with your Google Play order ID. Valid requests are reviewed and processed within a
-            reasonable timeframe (no more than 30 days).
+            <strong>Legal obligation (Art. 6(1)(c)):</strong> Retaining transaction, refund, and
+            audit records as required by applicable accounting, tax, or regulatory laws.
+          </li>
+        </ul>
+        <h3>Your Privacy Rights</h3>
+        <p>
+          Depending on your location (such as the EEA, UK, Switzerland, Turkey, or applicable US
+          states), you have the right to:
+        </p>
+        <ul>
+          <li>Request access to and confirmation of personal data processed about you,</li>
+          <li>Request correction of inaccurate or incomplete data,</li>
+          <li>Request deletion of your data, subject to statutory and anti-fraud retention obligations,</li>
+          <li>Request restriction of processing or object to processing based on legitimate interests,</li>
+          <li>Request data portability where applicable,</li>
+          <li>Withdraw consent at any time (for example, for personalized ads) without affecting the lawfulness of prior processing,</li>
+          <li>Lodge a complaint with your local supervisory data protection authority.</li>
+        </ul>
+        <p>
+          To exercise any of these rights, please email
+          <a href="mailto:onurdikanoglu@gmail.com">onurdikanoglu@gmail.com</a>.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>8. International Data Transfers</h2>
+        <p>
+          OD Nova Studio's purchase verification and <code>server-time</code> backend on
+          <strong>Supabase</strong> is hosted in the <strong>European Union (Frankfurt,
+          Germany)</strong>. However, third-party service providers used by FlagMaster — notably
+          <strong>Google LLC</strong> (Google AdMob, UMP, Google Play, Google Cloud Pub/Sub) and
+          <strong>GitHub, Inc.</strong> (hosting this webpage) — operate global infrastructure and
+          may transfer and process data outside your country of residence (including outside the
+          EEA, UK, Switzerland, or Turkey, such as in the United States).
+        </p>
+        <p>
+          Where required, these transfers rely on recognized legal safeguards maintained by those
+          providers, such as the EU–US Data Privacy Framework and European Commission Standard
+          Contractual Clauses (SCCs).
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>9. Data Security, Retention and Deletion Requests</h2>
+        <ul>
+          <li>
+            <strong>Security measures:</strong> All network communication between the app and our
+            backend uses HTTPS/TLS encryption. All server-side billing tables in Supabase enforce
+            Row Level Security (default deny for client roles), so the client app cannot query or
+            modify database tables directly; all operations run exclusively through server-side
+            Edge Functions and privileged <code>service_role</code> database functions. Purchase
+            tokens are protected using SHA-256 hashing and AES-256-GCM encryption (with random
+            12-byte IVs and a server-only encryption key); raw tokens are never logged. Local game
+            progress and anonymous session data are stored in Android's app-private storage
+            (<code>SharedPreferences</code>).
+          </li>
+          <li>
+            <strong>Retention periods:</strong> Server-side purchase, entitlement, and refund
+            ledger records are maintained as an append-only audit ledger for as long as needed to
+            prevent duplicate/replay abuse, enforce active entitlements, resolve disputes, and
+            comply with legal or accounting obligations. Local gameplay progress remains on your
+            device while the app is installed.
+          </li>
+          <li>
+            <strong>Deleting local data:</strong> Using <em>Settings → Reset Progress</em> inside
+            the app resets gameplay statistics (XP, level, gold, streaks, etc.) while intentionally
+            preserving the local billing transaction journal, <code>ads_removed</code> flag, and
+            local anonymous session to prevent purchase replay and protect active entitlements. To
+            completely delete <strong>all</strong> local app data on your device (including the
+            local anonymous session), clear FlagMaster's app storage in Android settings or
+            uninstall the app.
+          </li>
+          <li>
+            <strong>Requesting deletion of server records:</strong> FlagMaster has no user-facing
+            account system. To request review and deletion of non-statutory pseudonymous purchase
+            or anonymous installation records, please email
+            <a href="mailto:onurdikanoglu@gmail.com">onurdikanoglu@gmail.com</a> and include your
+            Google Play order ID (for example, <code>GPA.xxxx-xxxx-xxxx-xxxxx</code>) so we can
+            locate the relevant records. Valid requests are reviewed and answered within a
+            reasonable timeframe (no more than 30 days); if statutory or anti-fraud obligations
+            prevent full erasure of specific ledger rows, we will clearly explain what was deleted
+            and what must be retained.
           </li>
         </ul>
       </section>
 
       <section class="card">
-        <h2>8. Target Audience and Children's Privacy (13+)</h2>
+        <h2>10. Support Correspondence and Website Hosting (GitHub Pages)</h2>
+        <h3>Support Emails and Retention</h3>
+        <p>
+          When you contact <a href="mailto:onurdikanoglu@gmail.com">onurdikanoglu@gmail.com</a> for
+          support, privacy questions, or data deletion requests, we process your email address,
+          message contents, and any order ID or technical information you voluntarily provide
+          strictly to respond to and resolve your request. Support correspondence is never used for
+          marketing or shared with advertising networks, and is deleted once no longer necessary to
+          resolve your inquiry, handle follow-ups or disputes, or meet legal obligations.
+        </p>
+        <h3>GitHub Pages Hosting Disclosure</h3>
+        <p>
+          This privacy policy webpage (<code>https://onurdikanoglu.github.io/privacy.html</code>)
+          is hosted on <strong>GitHub Pages</strong> by <strong>GitHub, Inc.</strong> When you
+          access this page, GitHub may automatically collect standard technical connection logs
+          such as your IP address, access timestamp, and browser user-agent for security and site
+          reliability under GitHub's own privacy practices. Learn more in the
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub General Privacy Statement</a>.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>11. Target Audience and Children's Privacy (13+)</h2>
         <p>
           FlagMaster is a general-audience geography quiz game intended for users aged
           <strong>13 and older (13+)</strong> and is not directed to children under 13 (or the
@@ -889,7 +1124,7 @@
       </section>
 
       <section class="card">
-        <h2>9. Policy Updates and Contact</h2>
+        <h2>12. Policy Updates and Contact</h2>
         <p>
           We may update this Privacy Policy from time to time to reflect legal or product changes.
           The current version is always published on this page with an updated
